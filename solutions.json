@@ -1,0 +1,21 @@
+{
+    "默认分组": {
+        "班级前三": {
+            "sql_query": "WITH avg_scores AS\n    (SELECT s.学号,\n            ROUND((语文 + 数学 + 英语) / 3.0, 2) AS 平均成绩,\n            ROW_NUMBER() OVER(PARTITION BY i.班级\n                              ORDER BY (语文 + 数学 + 英语) / 3.0 DESC) AS 班级排名,\n            ROW_NUMBER() OVER(PARTITION BY CASE\n                                               WHEN i.班级 LIKE '高一%' THEN '高一'\n                                               WHEN i.班级 LIKE '高二%' THEN '高二'\n                                               WHEN i.班级 LIKE '高三%' THEN '高三'\n                                               ELSE '其他'\n                                           END\n                              ORDER BY (语文 + 数学 + 英语) / 3.0 DESC) AS 年级排名\n     FROM tb2 s\n     JOIN tb1 i ON s.学号 = i.学号)\nSELECT i.班级,\n       i.姓名,\n       a.学号,\n       a.平均成绩,\n       i.联系电话,\n       a.班级排名,\n       a.年级排名\nFROM avg_scores a\nJOIN tb1 i ON a.学号 = i.学号\nWHERE a.班级排名 <= 3\nORDER BY CASE\n             WHEN i.班级 LIKE '高一%' THEN 1\n             WHEN i.班级 LIKE '高二%' THEN 2\n             WHEN i.班级 LIKE '高三%' THEN 3\n             ELSE 4\n         END,\n         CASE\n             WHEN i.班级 LIKE '%（_）%' THEN CAST(SUBSTRING(i.班级, POSITION('（' IN i.班级) + 1, 1) AS INT)\n             ELSE 999\n         END,\n         a.班级排名;",
+            "tables": {
+                "tb1": "D:/PersonalFolder/Project/PyProject/Sexcel 1.1/学生信息.xlsx",
+                "tb2": "D:/PersonalFolder/Project/PyProject/Sexcel 1.1/学生成绩.xlsx"
+            }
+        },
+        "1000行数据": {
+            "sql_query": "select * from tb1 limit 1000",
+            "tables": {
+                "tb1": "D:/PersonalFolder/Project/PyProject/Sexcel 1.1/学生信息.xlsx"
+            },
+            "created_time": "2025-08-19T21:40:22.743301",
+            "table_count": 1
+        }
+    },
+    "电子银行": {},
+    "信贷业务": {}
+}
